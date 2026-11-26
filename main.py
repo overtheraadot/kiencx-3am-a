@@ -32,11 +32,15 @@ def write_entry(path):
     """Validate the entry against the gate and write it to path.
 
     Gate: UTF-8 text, 1 to 139 characters, not only white space,
-    a single line.
+    a single line, and no leading or trailing whitespace (a commit
+    message with a stray space at either end looks sloppy and wastes
+    characters the 139 cap does not spare).
     """
     text = ENTRY
     if not text or not text.strip():
         raise ValueError("entry is empty or only white space")
+    if text != text.strip():
+        raise ValueError("entry has leading or trailing whitespace")
     if len(text) > 139:
         raise ValueError(f"entry is {len(text)} characters, over the 139 cap")
     if "\n" in text or "\r" in text:
